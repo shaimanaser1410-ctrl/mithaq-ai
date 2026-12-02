@@ -1,0 +1,218 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MITHAQ AI | ميثاق</title>
+<style>
+*{box-sizing:border-box}
+:root{--main:#7945c5;--light:#f1e9ff}
+body{margin:0;background:var(--light);font-family:Arial,sans-serif;color:#302044}
+header{background:linear-gradient(135deg,var(--main),#bd83df);color:white;padding:30px 18px;text-align:center;border-radius:0 0 32px 32px}
+h1{font-size:36px;margin:8px}
+h2{font-size:22px}
+main{max-width:900px;margin:auto;padding:16px 16px 100px}
+.card{background:white;border-radius:22px;padding:20px;margin:12px 0;box-shadow:0 5px 20px #0000000a}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.tile{background:white;border:0;border-radius:20px;padding:24px 8px;color:#302044;min-height:110px;font-weight:bold;box-shadow:0 4px 15px #0000000a}
+.tile span{display:block;font-size:32px;margin-bottom:10px}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.btn{border:0;background:var(--main);color:white;padding:14px;border-radius:14px;width:100%;margin-top:9px;font-weight:bold}
+input,select,textarea{width:100%;padding:14px;margin:7px 0;border:1px solid #d6c9e6;border-radius:12px;background:white;color:#302044}
+textarea{min-height:120px}
+nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:12px 3px;box-shadow:0 -3px 20px #0001}
+nav button{background:none;border:0;color:var(--main);font-size:13px;padding:8px}
+small{color:#766985}
+progress{width:100%;accent-color:var(--main)}
+.hidden{display:none}
+.item{border-bottom:1px solid #eee;padding:14px 0;overflow-wrap:anywhere}
+.poster{background:linear-gradient(135deg,#f1e9ff,#fff);border:3px solid var(--main);padding:30px;text-align:center;border-radius:18px;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<header>
+<div style="font-size:32px">🇦🇪 📖</div>
+<h1>ميثاق</h1>
+<b>MITHAQ AI</b>
+<p>مساعدك الدراسي لمنهج الإمارات</p>
+</header>
+<main id="app"></main>
+<nav id="nav">
+<button onclick="home()">🏠<br>الرئيسية</button>
+<button onclick="today()">📅<br>يومي</button>
+<button onclick="library()">📚<br>مكتبتي</button>
+<button onclick="progressPage()">🏆<br>تقدمي</button>
+</nav>
+<script>
+const app=document.getElementById('app');
+function load(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}
+function save(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+let profile=load('profile',null);
+let tasks=load('tasks',[]);
+let books=load('books',[]);
+let scores=load('scores',[]);
+let subject=load('subject','الأحياء');
+const colors={'الأحياء':'#7945c5','الرياضيات':'#d64d94','الفيزياء':'#357ac9','الكيمياء':'#159b82','اللغة العربية':'#aa7840','اللغة الإنجليزية':'#5261b9','التربية الإسلامية':'#38865c','الدراسات الاجتماعية':'#bc7642'};
+function back(){return '<button class="btn" onclick="home()">↩ الرئيسية</button>'}
+function setup(){
+document.getElementById('nav').classList.add('hidden');
+app.innerHTML=`<div class="card"><h2>أهلاً بك في ميثاق</h2><p>أنشئ ملفك الدراسي على هذا الجهاز</p>
+<input id="name" placeholder="اسم الطالب">
+<select id="grade">${Array.from({length:12},(_,i)=>'<option>الصف '+(i+1)+'</option>').join('')}</select>
+<input id="section" placeholder="الشعبة">
+<select id="track"><option>متقدم</option><option>عام</option></select>
+<select id="term"><option>الفصل الأول</option><option>الفصل الثاني</option><option>الفصل الثالث</option></select>
+<button class="btn" onclick="start()">ابدأ رحلتك</button></div>`;
+}
+function start(){
+let n=document.getElementById('name').value.trim();
+if(!n)return alert('اكتب اسمك أولاً');
+profile={name:n,grade:grade.value,section:section.value,track:track.value,term:term.value};
+save('profile',profile);home();
+}
+function changeSubject(s){
+subject=s;save('subject',s);
+document.documentElement.style.setProperty('--main',colors[s]||'#7945c5');
+home();
+}
+function home(){
+if(!profile)return setup();
+document.getElementById('nav').classList.remove('hidden');
+document.documentElement.style.setProperty('--main',colors[subject]||'#7945c5');
+app.innerHTML=`<div class="card"><h2>هلا ${safe(profile.name)} ✨</h2>
+<small>${safe(profile.grade)} • ${safe(profile.track)} • ${safe(profile.term)}</small>
+<p>اختاري عالم المادة</p>
+<select onchange="changeSubject(this.value)">${Object.keys(colors).map(s=>'<option '+(s===subject?'selected':'')+'>'+s+'</option>').join('')}</select>
+<p>عالم ${safe(subject)}</p></div>
+<div class="grid">
+${tile('📖','شرح الدروس','lesson()')}
+${tile('🎯','اختبر نفسي','quiz()')}
+${tile('📝','الواجبات','today()')}
+${tile('🎨','استوديو المشاريع','studio()')}
+${tile('🗂️','مكتبتي','library()')}
+${tile('🃏','فلاش كارد','flash()')}
+${tile('📅','خطة الدراسة','plan()')}
+${tile('🏆','إنجازاتي','progressPage()')}
+${tile('💬','ميثاق معي','assistantPage()')}
+${tile('⏱️','وضع الامتحان','exam()')}
+</div>`;
+}
+function tile(icon,label,action){
+return `<button class="tile" onclick="${action}"><span>${icon}</span>${label}</button>`;
+}
+function today(){
+app.innerHTML=`<div class="card"><h2>📅 يومي وواجباتي</h2><input id="task" placeholder="اسم الواجب أو الاختبار"><input id="due" type="date"><select id="kind"><option>واجب</option><option>اختبار</option><option>فاينل</option><option>مشروع</option></select><button class="btn" onclick="addTask()">إضافة مهمة</button></div>
+<div class="card">${tasks.map((t,i)=>`<div class="item"><b>${safe(t.title)}</b><p>${safe(t.subject)} • ${safe(t.date)} • ${t.done?'تم الإنجاز':'لم يكتمل'}</p><button onclick="finish(${i})">${t.done?'إلغاء الإنجاز':'تم الإنجاز'}</button> <button onclick="removeTask(${i})">حذف</button></div>`).join('')||'لا توجد مهام بعد'}</div>${back()}`;
+}
+function addTask(){
+if(!task.value.trim()||!due.value)return alert('أدخل المهمة والتاريخ');
+tasks.push({title:task.value,date:due.value,type:kind.value,subject,done:false});
+save('tasks',tasks);today();
+}
+function finish(i){tasks[i].done=!tasks[i].done;save('tasks',tasks);today()}
+function removeTask(i){tasks.splice(i,1);save('tasks',tasks);today()}
+function library(){
+app.innerHTML=`<div class="card"><h2>📚 مكتبتي</h2><select id="category"><option>كتبي</option><option>ملخصات</option><option>دروس</option><option>مراجعات</option><option>مشاريع</option><option>فلاش كارد</option></select><input id="bookTitle" placeholder="عنوان المحتوى"><textarea id="bookText" placeholder="أضف ملاحظاتك أو محتوى الدرس"></textarea><button class="btn" onclick="addBook()">حفظ في مكتبتي</button></div>
+<div class="card"><input placeholder="ابحث في المكتبة" oninput="renderBooks(this.value)"><div id="bookList"></div></div>${back()}`;
+renderBooks('');
+}
+function addBook(){
+if(!bookTitle.value.trim())return alert('أدخل العنوان');
+books.push({title:bookTitle.value,text:bookText.value,category:category.value,subject});
+save('books',books);library();
+}
+function renderBooks(q){
+document.getElementById('bookList').innerHTML=books.map((b,i)=>({b,i})).filter(x=>(x.b.title+x.b.text).includes(q)).map(({b,i})=>`<div class="item"><small>${safe(b.category)} • ${safe(b.subject)}</small><h3>${safe(b.title)}</h3><p style="white-space:pre-wrap">${safe(b.text)}</p><button onclick="books.splice(${i},1);save('books',books);library()">حذف</button></div>`).join('')||'المكتبة فارغة';
+}
+function lesson(){
+app.innerHTML=`<div class="card"><h2>📖 شرح الدروس</h2><select id="teacher"><option>حصة</option><option>مها</option><option>أحمد</option><option>شاهين</option><option>فاهم</option></select><select id="language"><option>عربي</option><option>English</option><option>عربي وإنجليزي</option></select><input id="topic" placeholder="عنوان الدرس"><textarea id="notes" placeholder="الصق محتوى الدرس هنا"></textarea><button class="btn" onclick="showLesson()">عرض الدرس</button><div id="lessonResult"></div><small>عرض وقراءة الملاحظات؛ الشرح الذكي يحتاج خدمة AI.</small></div>${back()}`;
+}
+function showLesson(){
+document.getElementById('lessonResult').innerHTML='<h3>'+safe(topic.value)+'</h3><p style="white-space:pre-wrap">'+safe(notes.value)+'</p><button class="btn" onclick="speak()">🔊 قراءة صوتية</button>';
+}
+function speak(){
+if(!window.speechSynthesis)return alert('القراءة الصوتية غير متاحة');
+let u=new SpeechSynthesisUtterance(notes.value);
+u.lang=language.value==='English'?'en-US':'ar-AE';
+speechSynthesis.speak(u);
+}
+const questions=[
+{q:'ما الوحدة الأساسية للحياة؟',a:['الخلية','النسيج','العضو'],c:0},
+{q:'ما العضية المسؤولة عن إنتاج معظم ATP؟',a:['النواة','الميتوكوندريا','جهاز جولجي'],c:1},
+{q:'ما اسم انتقال الماء عبر غشاء شبه منفذ؟',a:['البلعمة','النقل النشط','الأسموزية'],c:2},
+{q:'ما الخاصية التي تساعد الماء على إذابة مواد كثيرة؟',a:['القطبية','اللون','الكتلة'],c:0}
+];
+let qi=0,correct=0,answered=false;
+function quiz(){qi=0;correct=0;question()}
+function question(){
+answered=false;
+let q=questions[qi];
+app.innerHTML=`<div class="card"><small>تدريب أحياء تجريبي ${qi+1}/${questions.length}</small><progress value="${qi}" max="${questions.length}"></progress><h2>${q.q}</h2>${q.a.map((a,i)=>`<button class="btn" onclick="answer(${i})">${a}</button>`).join('')}<div id="feedback"></div></div>${back()}`;
+}
+function answer(i){
+if(answered)return;
+answered=true;
+let ok=i===questions[qi].c;
+if(ok)correct++;
+feedback.innerHTML=`<h3>${ok?'إجابة صحيحة! 🎉':'الإجابة الصحيحة: '+questions[qi].a[questions[qi].c]}</h3><button class="btn" onclick="nextQ()">التالي</button>`;
+}
+function nextQ(){
+qi++;
+if(qi<questions.length)return question();
+scores.push(Math.round(correct/questions.length*100));save('scores',scores);
+app.innerHTML=`<div class="card"><h2>🏆 نتيجتك</h2><h1>${correct}/${questions.length}</h1><button class="btn" onclick="quiz()">إعادة الاختبار</button></div>${back()}`;
+}
+function studio(){
+app.innerHTML=`<div class="card"><h2>🎨 استوديو ميثاق</h2><select id="projectType"><option>بوستر</option><option>ملخص</option><option>ورقة عمل</option></select><input id="projectTitle" placeholder="عنوان المشروع"><textarea id="projectText" placeholder="محتوى المشروع"></textarea><button class="btn" onclick="preview()">معاينة التصميم</button><button class="btn" onclick="saveProject()">حفظ المشروع</button><div id="design"></div></div>${back()}`;
+}
+function preview(){
+design.innerHTML='<div class="poster"><h1>'+safe(projectTitle.value)+'</h1><p>'+safe(projectText.value)+'</p><small>MITHAQ AI • ميثاق</small></div>';
+}
+function saveProject(){
+if(!projectTitle.value.trim())return alert('أدخل العنوان');
+books.push({title:projectTitle.value,text:projectText.value,category:projectType.value,subject});save('books',books);alert('تم حفظ المشروع في المكتبة');
+}
+let cards=[
+['Cohesion','تجاذب جزيئات الماء مع بعضها'],
+['Adhesion','تجاذب الماء مع سطح مادة أخرى'],
+['Osmosis','انتقال الماء عبر غشاء شبه منفذ'],
+['Polarity','وجود شحنات جزئية مختلفة في الجزيء']
+];
+let fi=0,flipped=false;
+function flash(){
+app.innerHTML=`<div class="card"><h2>🃏 فلاش كارد الأحياء</h2><p>${fi+1}/${cards.length}</p><button class="tile" style="width:100%;min-height:170px" onclick="flipped=!flipped;flash()">${cards[fi][flipped?1:0]}<br><small>اضغط لقلب البطاقة</small></button><button class="btn" onclick="fi=(fi+1)%cards.length;flipped=false;flash()">البطاقة التالية</button></div>${back()}`;
+}
+function plan(){
+app.innerHTML=`<div class="card"><h2>📅 خطة الدراسة</h2>${tasks.filter(t=>!t.done).sort((a,b)=>a.date.localeCompare(b.date)).map(t=>{let d=new Date(t.date+'T12:00:00');d.setDate(d.getDate()-({'فاينل':30,'اختبار':7,'مشروع':14,'واجب':1}[t.type]||1));return '<div class="item"><b>'+safe(t.title)+'</b><p>ابدأ التحضير: '+d.toLocaleDateString('ar-AE')+'</p><small>التسليم: '+safe(t.date)+'</small></div>'}).join('')||'أضيفي مهامك أولاً لتظهر خطة التحضير.'}<h3>روتين مقترح</h3><p>25 دقيقة دراسة</p><p>5 دقائق راحة</p><p>20 دقيقة مراجعة واختبار ذاتي</p><button class="btn" onclick="today()">إضافة مهام</button></div>${back()}`;
+}
+function progressPage(){
+let done=tasks.filter(t=>t.done).length;
+let avg=scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length):0;
+app.innerHTML=`<div class="card"><h2>🏆 إنجازاتي</h2><h3>المهام المكتملة: ${done} من ${tasks.length}</h3><progress value="${done}" max="${tasks.length||1}"></progress><h3>متوسط الاختبارات: ${avg}%</h3><progress value="${avg}" max="100"></progress><p>عدد الاختبارات: ${scores.length}</p><p>المحتوى المحفوظ: ${books.length}</p><button class="btn" onclick="plan()">تابع الخطة</button></div>${back()}`;
+}
+function assistantPage(){
+app.innerHTML=`<div class="card"><h2>💬 ميثاق معي</h2><p>يلا يا بطلة، رتبي يومج وخلّصي مهامج خطوة خطوة!</p><button class="btn" onclick="today()">تنظيم الواجبات</button><button class="btn" onclick="plan()">رتب خطة دراستي</button><button class="btn" onclick="studio()">ساعدني في مشروعي</button><small>المحادثة الذكية غير متصلة بعد.</small></div>${back()}`;
+}
+let timer;
+function exam(){
+clearInterval(timer);
+app.innerHTML=`<div class="card"><h2>⏱️ وضع التركيز</h2><input type="number" id="minutes" value="25" min="1" max="180"><h1 id="clock">25:00</h1><button class="btn" onclick="startTimer()">ابدأ المؤقت</button><button class="btn" onclick="clearInterval(timer)">إيقاف</button></div>${back()}`;
+}
+function startTimer(){
+clearInterval(timer);
+let s=Math.max(1,Math.min(180,Number(minutes.value)||25))*60;
+function tick(){
+let el=document.getElementById('clock');
+if(!el){clearInterval(timer);return}
+el.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+if(s===0){clearInterval(timer);alert('أحسنت! انتهى وقت التركيز')}else{s--}
+}
+tick();timer=setInterval(tick,1000);
+}
+home();
+</script>
+</body>
+</html>
