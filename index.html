@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -29,7 +28,9 @@ progress{width:100%;accent-color:var(--main)}
 .hidden{display:none}
 .item{border-bottom:1px solid #eee;padding:14px 0;overflow-wrap:anywhere}
 .poster{background:linear-gradient(135deg,#f1e9ff,#fff);border:3px solid var(--main);padding:30px;text-align:center;border-radius:18px;white-space:pre-wrap}
-body{background:linear-gradient(135deg,#e9d5ff,#faf5ff,#ddd6fe);min-height:100vh} header{background:linear-gradient(120deg,#482080,#9561d8,#c084fc);box-shadow:0 8px 25px #7950b455} .card{border:2px solid #e9d5ff;background:#ffffffed;box-shadow:0 6px 20px #7945c522} .tile{background:linear-gradient(145deg,#fff,#e9d5ff);border:2px solid #d8b4fe;transition:.2s} .tile:hover{transform:translateY(-3px)} .tile:nth-child(3n+1){background:linear-gradient(135deg,#fbcfe8,#f9a8d4)} .tile:nth-child(3n+2){background:linear-gradient(135deg,#dbeafe,#93c5fd)} .tile:nth-child(3n){background:linear-gradient(135deg,#d1fae5,#86efac)} .hidden{display:none!important} @media(min-width:900px){ body{padding-left:170px} nav{right:auto;top:0;bottom:0;width:160px;flex-direction:column;justify-content:flex-start;background:linear-gradient(#482080,#9361cf);gap:20px;padding:25px 10px} nav button{color:white;font-weight:bold;font-size:16px} main{max-width:1400px} .grid{grid-template-columns:repeat(5,1fr)} } </style>
+
+body{background:#eee5ff} header{background:linear-gradient(125deg,#54338d,#ad83ed);padding:18px;border-radius:0 0 22px 22px} header h1{margin:0} header p{margin:5px} main{max-width:1500px;padding:12px 16px 90px}.hidden{display:none!important} .dash{display:grid;grid-template-columns: minmax(0,1fr) 230px;gap:12px;direction:ltr}.dash>*{direction:rtl}.hero{position:relative;overflow:hidden;background:linear-gradient(125deg,#7150b8,#c4a5ff 55%,#ffd6d8);color:white;border-radius:22px;padding:24px;text-align:center}.hero h2{font-size:25px;margin:8px}.mascot{font-size:48px}.actions,.panels,.worlds{display:grid;gap:10px;margin-top:12px}.actions,.panels{grid-template-columns:repeat(3,minmax(0,1fr))}.worlds{grid-template-columns:repeat(9,minmax(0,1fr))}.action,.world{border:0;border-radius:15px;padding:14px 5px;font-weight:bold;color:#38224f;min-height:76px}.action{color:white;font-size:16px;background:#d84f9d}.action:nth-child(2){background:#328cda}.action:nth-child(3){background:#229d80}.world span{display:block;font-size:26px;margin-bottom:6px}.panel{background:white;border:1px solid #e0cdfa;border-radius:16px;overflow:hidden;padding:12px;min-width:0}.panel h3{background:linear-gradient(90deg,#7950bd,#b58be8);color:white;font-size:15px;padding:9px;margin:-12px -12px 12px;text-align:center}.ring{width:105px;height:105px;border-radius:50%;display:grid;place-items:center;margin:15px auto;background:conic-gradient(#35b89b var(--pct),#e8def7 0)}.ring b{background:white;border-radius:50%;width:82px;height:82px;display:grid;place-items:center;font-size:24px}.dash button:hover{filter:brightness(.95)}.taskline{display:block;width:100%;text-align:right;border:0;background:#f6efff;padding:8px;margin:4px 0;border-radius:8px}.count{font-size:24px;color:#7445bd;font-weight:bold}.tile{border:1px solid #dac7f5;background:#faf6ff}.card{border:1px solid #e2d3fa}.worldhead{margin:12px 0 0;text-align:center}.subtools{display:flex;gap:8px;flex-wrap:wrap}.subtools button{border:0;border-radius:10px;background:#eee3ff;padding:10px;color:#51358b;font-weight:bold} @media(min-width:900px){body:has(nav:not(.hidden)){padding-left:150px}nav{right:auto;top:0;bottom:0;width:140px;flex-direction:column;justify-content:flex-start;background:linear-gradient(#513087,#9870d2);gap:12px;padding:18px 8px}nav button{color:white;font-weight:bold;font-size:15px}.grid{grid-template-columns:repeat(4,1fr)}}@media(max-width:1100px){.worlds{grid-template-columns:repeat(5,1fr)}}@media(max-width:700px){.dash{grid-template-columns:1fr}.panels{grid-template-columns:1fr}.worlds{grid-template-columns:repeat(3,1fr)}.actions{grid-template-columns:1fr}.hero{padding:14px}nav{overflow-x:auto;justify-content:flex-start}nav button{min-width:72px}}
+</style>
 </head>
 <body>
 <header>
@@ -41,7 +42,7 @@ body{background:linear-gradient(135deg,#e9d5ff,#faf5ff,#ddd6fe);min-height:100vh
 <main id="app"></main>
 <nav id="nav">
 <button onclick="home()">🏠<br>الرئيسية</button>
-<button onclick="today()">📅<br>يومي</button>
+<button onclick="worldPage()">📚<br>عوالم المواد</button><button onclick="assistantPage()">🤖<br>ميثاق معي</button><button onclick="quiz()">🎮<br>اختبر نفسي</button><button onclick="today()">📅<br>يومي</button>
 <button onclick="library()">📚<br>مكتبتي</button>
 <button onclick="progressPage()">🏆<br>تقدمي</button>
 </nav>
@@ -55,13 +56,13 @@ let tasks=load('tasks',[]);
 let books=load('books',[]);
 let scores=load('scores',[]);
 let subject=load('subject','الأحياء');
-const colors={'الأحياء':'#7945c5','الرياضيات':'#d64d94','الفيزياء':'#357ac9','الكيمياء':'#159b82','اللغة العربية':'#aa7840','اللغة الإنجليزية':'#5261b9','التربية الإسلامية':'#38865c','الدراسات الاجتماعية':'#bc7642'};
+const colors={'العلوم':'#7945c5','الأحياء':'#329b65','الرياضيات':'#d64d94','الفيزياء':'#357ac9','الكيمياء':'#159b82','اللغة العربية':'#aa7840','اللغة الإنجليزية':'#5261b9','التربية الإسلامية':'#38865c','الدراسات الاجتماعية':'#bc7642'};
 function back(){return '<button class="btn" onclick="home()">↩ الرئيسية</button>'}
 function setup(){
 document.getElementById('nav').classList.add('hidden');
 app.innerHTML=`<div class="card"><h2>أهلاً بك في ميثاق</h2><p>أنشئ ملفك الدراسي على هذا الجهاز</p>
 <input id="name" placeholder="اسم الطالب">
-<select id="grade">${Array.from({length:12},(_,i)=>'<option>الصف '+(i+1)+'</option>').join('')}</select>
+<select id="grade">${Array.from({length:4},(_,i)=>'<option>الصف '+(i+9)+'</option>').join('')}</select>
 <input id="section" placeholder="الشعبة">
 <select id="track"><option>متقدم</option><option>عام</option></select>
 <select id="term"><option>الفصل الأول</option><option>الفصل الثاني</option><option>الفصل الثالث</option></select>
@@ -78,28 +79,9 @@ subject=s;save('subject',s);
 document.documentElement.style.setProperty('--main',colors[s]||'#7945c5');
 home();
 }
-function home(){
-if(!profile)return setup();
-document.getElementById('nav').classList.remove('hidden');
-document.documentElement.style.setProperty('--main',colors[subject]||'#7945c5');
-app.innerHTML=`<div class="card"><h2>هلا ${safe(profile.name)} ✨</h2>
-<small>${safe(profile.grade)} • ${safe(profile.track)} • ${safe(profile.term)}</small>
-<p>اختاري عالم المادة</p>
-<select onchange="changeSubject(this.value)">${Object.keys(colors).map(s=>'<option '+(s===subject?'selected':'')+'>'+s+'</option>').join('')}</select>
-<p>عالم ${safe(subject)}</p></div>
-<div class="grid">
-${tile('📖','شرح الدروس','lesson()')}
-${tile('🎯','اختبر نفسي','quiz()')}
-${tile('📝','الواجبات','today()')}
-${tile('🎨','استوديو المشاريع','studio()')}
-${tile('🗂️','مكتبتي','library()')}
-${tile('🃏','فلاش كارد','flash()')}
-${tile('📅','خطة الدراسة','plan()')}
-${tile('🏆','إنجازاتي','progressPage()')}
-${tile('💬','ميثاق معي','assistantPage()')}
-${tile('⏱️','وضع الامتحان','exam()')}
-</div>`;
-}
+function worldButtons(){const icons=['🔬','🌿','🧮','⚛️','🧪','ض','ABC','🕌','🏛️'];return Object.keys(colors).map((x,i)=>`<button class="world" style="background:${colors[x]}30;border:1px solid ${colors[x]}" onclick="changeSubject('${x}');worldPage()"><span>${icons[i]}</span>${x}</button>`).join('')}
+function worldPage(){if(!profile)return setup();app.innerHTML=`<div class="card"><h2>عوالم المواد</h2><div class="worlds">${worldButtons()}</div></div><div class="card" style="border-top:6px solid ${colors[subject]}"><h2>عالم ${safe(subject)}</h2><div class="grid">${tile('📖','شرح الدروس','lesson()')}${tile('🎯','اختبر نفسي','quiz()')}${tile('🃏','فلاش كارد','flash()')}${tile('📚','مكتبتي','library()')}${tile('🎨','المشاريع','studio()')}${tile('⏱️','وضع التركيز','exam()')}</div></div>${back()}`}
+function home(){if(!profile)return setup();document.getElementById('nav').classList.remove('hidden');document.documentElement.style.setProperty('--main','#7945c5');let done=tasks.filter(t=>t.done).length;let avg=scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length):0;let next=tasks.filter(t=>!t.done&&['اختبار','فاينل'].includes(t.type)&&new Date(t.date+'T23:59:59')>=new Date()).sort((a,b)=>a.date.localeCompare(b.date))[0];let days=next?Math.max(0,Math.ceil((new Date(next.date+'T23:59:59')-new Date())/86400000)):0;app.innerHTML=`<div class="dash"><section><div class="hero"><div class="mascot">🤖　📖　🦅</div><h2>مرحباً يا ${safe(profile.name)}!</h2><p>جاهزة تخططين لدراستج اليوم؟ معاً نحقق أعلى الدرجات</p><small style="color:white">${safe(profile.grade)} • ${safe(profile.track)} • ${safe(profile.term)}</small></div><div class="actions"><button class="action" onclick="today()">📋 الواجبات والتذكير</button><button class="action" onclick="plan()">📅 تنظيم الدراسة</button><button class="action" onclick="studio()">🎨 الإنشاء والمشاريع</button></div><div class="panels"><div class="panel"><h3>خطة الدراسة اليوم</h3><p>25 دقيقة دراسة</p><p>5 دقائق راحة</p><p>20 دقيقة مراجعة</p><button class="btn" onclick="plan()">تابع الخطة</button></div><div class="panel"><h3>الاختبار القادم</h3>${next?`<b>${safe(next.title)}</b><p>${safe(next.date)}</p><div class="count">${days} يوم</div>`:'لم تضيفي اختباراً بعد'}<button class="btn" onclick="today()">إضافة اختبار</button></div><div class="panel"><h3>يومي اليوم</h3>${tasks.slice(0,4).map((t,i)=>`<button class="taskline" onclick="tasks[${i}].done=!tasks[${i}].done;save('tasks',tasks);home()">${t.done?'✅':'○'} ${safe(t.title)}</button>`).join('')||'لا توجد مهام'}<button class="btn" onclick="today()">عرض المهام</button></div></div><h3 class="worldhead">عوالم المواد</h3><div class="worlds">${worldButtons()}</div></section><aside><div class="panel"><h3>تقدمي هذا الفصل</h3><div class="ring" style="--pct:${avg}%"><b>${scores.length?avg+'%':'—'}</b></div><p>متوسط الاختبارات المسجلة</p><p>🏆 ${done} مهمة مكتملة</p><p>📝 ${scores.length} اختبار</p><button class="btn" onclick="progressPage()">إنجازاتي</button></div><div class="panel" style="margin-top:12px"><h3>التقويم الدراسي</h3><p>المواعيد الشخصية</p><p>لم يتم ربط تقويم الوزارة بعد.</p><button class="btn" onclick="today()">عرض المواعيد</button></div></aside></div>`}
 function tile(icon,label,action){
 return `<button class="tile" onclick="${action}"><span>${icon}</span>${label}</button>`;
 }
@@ -146,7 +128,7 @@ const questions=[
 {q:'ما الخاصية التي تساعد الماء على إذابة مواد كثيرة؟',a:['القطبية','اللون','الكتلة'],c:0}
 ];
 let qi=0,correct=0,answered=false;
-function quiz(){qi=0;correct=0;question()}
+function quiz(){if(subject!=="الأحياء"){app.innerHTML=`<div class="card"><h2>اختبر نفسي — ${safe(subject)}</h2><p>لا توجد أسئلة لهذه المادة بعد.</p></div>${back()}`;return}qi=0;correct=0;question()}
 function question(){
 answered=false;
 let q=questions[qi];
@@ -182,7 +164,7 @@ let cards=[
 ['Polarity','وجود شحنات جزئية مختلفة في الجزيء']
 ];
 let fi=0,flipped=false;
-function flash(){
+function flash(){if(subject!=="الأحياء"){app.innerHTML=`<div class="card"><h2>فلاش كارد — ${safe(subject)}</h2><p>لا توجد بطاقات لهذه المادة بعد.</p></div>${back()}`;return}
 app.innerHTML=`<div class="card"><h2>🃏 فلاش كارد الأحياء</h2><p>${fi+1}/${cards.length}</p><button class="tile" style="width:100%;min-height:170px" onclick="flipped=!flipped;flash()">${cards[fi][flipped?1:0]}<br><small>اضغط لقلب البطاقة</small></button><button class="btn" onclick="fi=(fi+1)%cards.length;flipped=false;flash()">البطاقة التالية</button></div>${back()}`;
 }
 function plan(){
